@@ -1,65 +1,122 @@
-import Image from "next/image";
+"use client";
 
-export default function Home() {
+import { useState, ChangeEvent, FormEvent } from "react";
+import { useRouter } from "next/navigation";
+
+interface FormData {
+  nama: string;
+  email: string;
+  password: string;
+}
+
+interface FormErrors {
+  nama?: string;
+  email?: string;
+  password?: string;
+}
+
+export default function FormRegistrasiTSX() {
+  const router = useRouter();
+  const [form, setForm] = useState<FormData>({
+    nama: "",
+    email: "",
+    password: "",
+  });
+
+  const [errors, setErrors] = useState<FormErrors>({});
+
+  const validate = (): boolean => {
+    const newErrors: FormErrors = {};
+
+    if (!form.nama) newErrors.nama = "Nama wajib diisi.";
+    else if (/\d/.test(form.nama)) newErrors.nama = "Nama tidak boleh mengandung angka.";
+
+    if (!form.email) newErrors.email = "Email wajib diisi.";
+    else if (!form.email.includes("@")) newErrors.email = "Alamat email harus mengandung '@'.";
+
+    if (!form.password) newErrors.password = "Password wajib diisi.";
+    else if (!/(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*\W)/.test(form.password))
+      newErrors.password = "Password harus kombinasi huruf besar, kecil, angka, dan simbol.";
+
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  };
+
+  const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
+    setForm({ ...form, [e.target.name]: e.target.value });
+  };
+
+  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (validate()) {
+      if (typeof window !== "undefined") {
+        localStorage.setItem("formData", JSON.stringify(form));
+        router.push("/hasil");
+      }
+    }
+  };
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
+    <div className="flex items-center justify-center min-h-screen bg-gradient-to-br from-purple-100 to-purple-200">
+      <div className="bg-white rounded-2xl shadow-xl p-8 w-[350px]">
+        <h1 className="text-2xl font-bold text-center text-purple-700 mb-6">Form Registrasi</h1>
+        <form onSubmit={handleSubmit} className="space-y-4">
+          {/* Nama */}
+          <div>
+            <label className="block font-medium mb-1 text-gray-700">Nama Lengkap</label>
+            <input
+              type="text"
+              name="nama"
+              value={form.nama}
+              onChange={handleChange}
+              placeholder="Masukkan nama lengkap"
+              className={`w-full border rounded-md px-3 py-2 focus:outline-none ${
+                errors.nama ? "border-red-500" : "border-gray-300 focus:ring-2 focus:ring-purple-400"
+              }`}
             />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+            {errors.nama && <p className="text-red-500 text-sm mt-1">{errors.nama}</p>}
+          </div>
+
+          {/* Email */}
+          <div>
+            <label className="block font-medium mb-1 text-gray-700">Email</label>
+            <input
+              type="email"
+              name="email"
+              value={form.email}
+              onChange={handleChange}
+              placeholder="Masukkan email aktif"
+              className={`w-full border rounded-md px-3 py-2 focus:outline-none ${
+                errors.email ? "border-red-500" : "border-gray-300 focus:ring-2 focus:ring-purple-400"
+              }`}
+            />
+            {errors.email && <p className="text-red-500 text-sm mt-1">{errors.email}</p>}
+          </div>
+
+          {/* Password */}
+          <div>
+            <label className="block font-medium mb-1 text-gray-700">Password</label>
+            <input
+              type="password"
+              name="password"
+              value={form.password}
+              onChange={handleChange}
+              placeholder="Masukkan password"
+              className={`w-full border rounded-md px-3 py-2 focus:outline-none ${
+                errors.password ? "border-red-500" : "border-gray-300 focus:ring-2 focus:ring-purple-400"
+              }`}
+            />
+            {errors.password && <p className="text-red-500 text-sm mt-1">{errors.password}</p>}
+          </div>
+
+          <button
+            type="submit"
+            className="w-full bg-gradient-to-r from-blue-500 to-blue-700 text-white font-semibold py-2 rounded-md hover:opacity-90 transition"
           >
-            Documentation
-          </a>
-        </div>
-      </main>
+            Daftar Sekarang
+          </button>
+        </form>
+      </div>
     </div>
   );
 }

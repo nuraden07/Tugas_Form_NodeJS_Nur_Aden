@@ -36,6 +36,7 @@ export default function HasilRegistrasiTSX() {
             <p><strong>Email:</strong> {data.email}</p>
             <p><strong>Password:</strong> {data.password}</p>
             <button onClick={() => router.push("/")}>Kembali ke Form</button>
+            <p>Test</p>
         </div>
     );
 }
